@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bingo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;color:#fff;min-height:100vh;background:#1c1145;text-align:center;
+padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:auto}
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}[hidden]{display:none!important}
+.box{background:#ffffff14;border-radius:14px;padding:10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats b{display:block;font-size:19px;color:#ffc93c}
+#ball{width:72px;height:72px;margin:auto;border-radius:50%;display:grid;place-items:center;
+background:radial-gradient(circle at 35% 30%,#fff,#ffc93c);color:#1c1145;font:800 22px system-ui}
+#card{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%;max-width:min(100%,48vh);margin:auto}
+#card div{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#fff;color:#1c1145;font-weight:800;font-size:clamp(15px,5vw,20px)}
+#card .head{background:none;color:#ffc93c}
+#card .hit{background:#ff4d8d;color:#fff}
+button,input{border:0;border-radius:12px;padding:14px;font:700 16px system-ui;width:100%}
+button{background:#ffc93c;color:#1c1145}button:disabled{opacity:.45}
+.row{display:flex;justify-content:space-between;gap:8px;background:#ffffff14;border-radius:12px;padding:12px;font-size:14px;text-align:left}
+.good{color:#5dfc9b}.bad{color:#ff7a9c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .off{background:#ffffff1f;color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#120a30;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:#aaa3cc;border-radius:0;padding:10px 0;font-size:12px}
+nav button.on{color:#ffc93c}nav span{display:block;font-size:21px}
+h3{font-size:15px;margin-top:6px}small{opacity:.6;font-size:10px;word-break:break-all}
+#lobby,#room,#pick,#game,#rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.stats{grid-template-columns:repeat(4,1fr)}
+#numbers{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:44vh;overflow:auto}
+#numbers button{padding:9px 0;font-size:13px;background:#fff;border-radius:8px}
+#numbers .sel{background:#ff4d8d;color:#fff}#numbers .sold{background:#ffffff1f;color:#777}
+#preview,#mine{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mini{display:grid;grid-template-columns:repeat(5,28px);gap:2px;background:#ffffff14;border-radius:10px;padding:6px;font-weight:700;font-size:12px}
+.mini b{grid-column:1/-1}.mini i{font-style:normal;background:#fff;color:#1c1145;border-radius:4px;line-height:28px}.mini .hit{background:#ff4d8d;color:#fff}
+#game{grid-template-columns:140px minmax(0,1fr);align-items:start}#game>div:last-child{display:grid;gap:10px}
+#board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(16,auto);grid-auto-flow:column;gap:2px;font-size:12px;font-weight:700}
+#board b{color:#ffc93c}#mode{padding:8px;font-size:13px}
+#board i{font-style:normal;background:#ffffff14;border-radius:3px;line-height:20px}#board .hit{background:#ffc93c;color:#1c1145}
+#winner{position:fixed;inset:0;z-index:2;background:#120a30f2;overflow:auto;padding:30px 16px}#winner h2{color:#ffc93c;font-size:36px}
+#join{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:1}#join:disabled{opacity:1;background:#6b5a86;color:#fff}
+#topbar{display:flex;justify-content:space-between}#topbar button{width:auto;padding:12px 18px}
+#timerbox,#title,#pattern{display:none}
+body.picking{background:#f3f1fb;color:#1c1145;padding-bottom:110px}
+body.picking nav,body.picking>main>p,body.picking #prizebox,body.picking #cut,body.picking #fair{display:none}
+body.picking .box,body.picking #topbar button{background:#fff;color:#1c1145;border:1px solid #ded9f0}
+body.picking #timerbox{display:block;border-color:#d97706}body.picking #timerbox b,body.picking .stats b,body.picking #title{color:#b45309}
+body.picking .stats b{color:#1c1145}body.picking #timerbox b{color:#b45309}
+body.picking #title{display:block;font-size:17px;font-weight:800}body.picking #pattern{display:block;text-align:left}
+body.picking #numbers{grid-template-columns:repeat(8,minmax(0,1fr));min-width:0;max-height:none;overflow:visible;gap:7px;background:#fff;border-radius:18px;padding:12px}
+body.picking #numbers button{aspect-ratio:1;min-width:0;padding:0;font-size:16px;border:1px solid #ded9f0;background:#fff;color:#1c1145}
+body.picking #numbers .sel{background:#e8590c;border-color:#e8590c;color:#fff}body.picking #numbers .sold{background:#e4e1ee;color:#9a94b5}
+body.picking .mini{background:#1c1145;color:#fff}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#f3f1fbf2;z-index:1}
+#bar button{width:auto;white-space:nowrap}#bar #join{position:static;flex:1;background:#5b21b6;color:#fff}#bar #join:disabled{background:#e4e1ee;color:#8a84a8}
+#bar #clear{background:#e4e1ee}
+</style></head><body><main>
+<p class="box" style="margin-bottom:10px">DEMO · practice money, no cash value</p>
+<section id="play">
+<div id="lobby">
+<h3>Choose your stake</h3><div id="rooms"></div>
+<h3>⭐ Super Bingo</h3><div id="supers"></div>
+<h3>🏆 Top winners</h3><div id="top"></div>
+</div>
+<div id="room" hidden>
+<div id="topbar"><button id="back">‹ Back</button><button id="reload">↻ Refresh</button></div>
+<div class="stats">
+<div class="box">Balance<b id="balance">-</b></div><div class="box">Stake<b id="stake">-</b></div>
+<div class="box">Cards sold<b id="sold">0</b></div><div class="box" id="prizebox">Prize<b id="prize">0</b></div><div class="box" id="timerbox">Starts in<b id="timer">–</b></div>
+</div>
+<div id="title" class="box"></div><div id="pattern" class="box">PATTERN &nbsp;<b id="need"></b></div>
+<div id="msg" class="box">Loading…</div>
+<div id="pick"><div id="numbers"></div><div id="preview"></div>
+<div id="bar"><button id="auto">🎲 Auto</button><button id="join" disabled>Select Cards</button><button id="clear">✕</button></div></div>
+<div id="game" hidden><div id="board"></div><div><div id="ball">?</div><button id="mode">Marking: Automatic</button><div id="mine"></div></div></div>
+<small id="cut"></small><small id="fair"></small>
+</div>
+<div id="winner" hidden></div>
+</section>
+<section id="wallet" hidden>
+<input id="amount" type="number" inputmode="numeric" placeholder="Amount (10–10000)">
+<p class="box">To deposit, send /deposit to the bot.</p>
+<button data-pay="withdraw">Withdraw</button>
+<div id="note"></div>
+</section>
+<section id="history" hidden>
+<div class="two"><button data-view="games">Wins &amp; losses</button><button data-view="payments" class="off">Payments</button></div>
+<div id="games"></div><div id="payments" hidden></div>
+</section>
+<section id="profile" hidden><div id="info"></div></section>
+</main>
+<nav>
+<button data-tab="play" class="on"><span>🎱</span>Play</button>
+<button data-tab="wallet"><span>💰</span>Wallet</button>
+<button data-tab="history"><span>📜</span>History</button>
+<button data-tab="profile"><span>👤</span>Profile</button>
+</nav>
+<script>
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const $=id=>document.getElementById(id);
+const each=(q,f)=>document.querySelectorAll(q).forEach(f);
+async function call(path,method="GET",body){
+  const r=await fetch(path,{method,body:body&&JSON.stringify(body),headers:{"X-Init-Data":tg?.initData||"","Content-Type":"application/json"}});
+  const d=await r.json();
+  if(!r.ok) throw new Error(typeof d.detail==="string"?d.detail:"Check what you entered.");
+  return d;
+}
+function list(id,items,empty,make){
+  const rows=items.map((item,i)=>{const [left,right,tone]=make(item,i);
+    const row=document.createElement("div");row.className="row";
+    for(const [text,cls] of [[left,""],[right,tone]]){const s=document.createElement("span");s.textContent=text;s.className=cls||"";row.append(s)}
+    return row});
+  if(!rows.length){const p=document.createElement("p");p.className="box";p.textContent=empty;rows.push(p)}
+  $(id).style.display=$(id).hidden?"none":"grid";$(id).style.gap="6px";$(id).replaceChildren(...rows);
+}
+async function loadHistory(){
+  const h=await call("/api/history"), w=await call("/api/wallet");
+  list("top",h.top,"No winners yet",(t,i)=>[`${["🥇","🥈","🥉"][i]||i+1+"."} ${t.name} · ${t.wins} win(s)`,t.total,"good"]);
+  list("games",h.games,"No games yet",g=>[`Round #${g.round} · ${g.result}`,(g.net>0?"+":"")+g.net,g.net>0?"good":g.net<0?"bad":""]);
+  list("payments",h.payments,"No payments yet",p=>[`${p.kind} · ${p.date} · ${p.status}`,(p.kind==="deposit"?"+":"-")+p.amount,p.status==="rejected"||(p.kind==="deposit"&&p.status==="pending")?"":p.kind==="deposit"?"good":"bad"]);
+  list("info",[["Name",w.full_name],["Phone",w.phone]],"",x=>[x[0],x[1]||"Send /start in the bot"]);
+}
+const NEED={1:"Any one line",2:"Two patterns (lines or 4 corners)",13:"Full house"};
+const span=s=>s>=3600?`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:s+"s";
+let key=null,state=null,previous="",chosen=new Set(),manual=false,marks=new Set(),mineKey="";
+const el=(tag,text="",cls="")=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
+function mini(no,card,drawn,onTap){
+  const hit=new Set([0,...drawn]),box=el("div","","mini");box.append(el("b","Card #"+no));
+  for(const n of card.flat()){const c=el("i",n||"★",hit.has(n)?"hit":"");if(onTap)c.onclick=()=>onTap(n);box.append(c)}
+  return box;
+}
+function enter(value){
+  key=value;state=null;document.body.classList.toggle("picking",value!==null);scrollTo(0,0);marks.clear();mineKey="";chosen.clear();$("preview").replaceChildren();previous="";
+  $("lobby").hidden=value!==null;$("room").hidden=value===null;$("winner").hidden=true;
+}
+$("back").onclick=()=>enter(null);
+$("reload").onclick=async()=>{try{show(await call("/api/state?"+key));await preview()}catch(e){$("msg").textContent=e.message}};
+$("auto").onclick=()=>{
+  if(!state||chosen.size+state.mine.length>=state.max_cards)return;
+  const taken=new Set(state.taken),free=[];
+  for(let n=1;n<=state.card_count;n++)if(!taken.has(n)&&!chosen.has(n))free.push(n);
+  if(free.length)pick(free[Math.floor(Math.random()*free.length)]);
+};
+$("clear").onclick=()=>{chosen.clear();$("preview").replaceChildren();if(state)show(state)};
+$("mode").onclick=()=>{manual=!manual;$("mode").textContent="Marking: "+(manual?"Manual":"Automatic");mineKey="";if(state)show(state)};
+function mark(n){
+  if(!manual||!state.drawn.includes(n))return;
+  marks.has(n)?marks.delete(n):marks.add(n);mineKey="";show(state);
+}
+function buttons(){
+  const n=chosen.size,cost=n*state.stake;
+  $("join").textContent=!n?"Select Cards":cost>state.balance?`Need ${cost}, balance ${state.balance}`:`Play ${n} card(s) · ${cost}`;
+  $("join").disabled=!n||cost>state.balance;
+}
+async function preview(){
+  const cards=await Promise.all([...chosen].map(async n=>mini(n,await call("/api/card/"+n),[])));
+  $("preview").replaceChildren(...cards);
+}
+function pick(n){
+  if(state.taken.includes(n))return;
+  if(chosen.has(n))chosen.delete(n);
+  else if(chosen.size+state.mine.length<state.max_cards)chosen.add(n);
+  show(state);preview().catch(()=>{});
+}
+function show(s){
+  state=s;
+  for(const k of ["balance","stake","sold","prize"])$(k).textContent=s[k];
+  const picking=s.status==="idle"||s.status==="waiting";
+  $("pick").hidden=!picking;$("game").hidden=picking;
+  document.body.classList.toggle("picking",picking&&!$("play").hidden);
+  $("timer").textContent=s.status==="waiting"&&(s.super||s.players>=s.min_players)?span(s.countdown):"–";
+  $("need").textContent=NEED[s.lines];
+  $("title").textContent=`${s.super?"⭐ Super Bingo":"Bingo"} · Prize ${s.prize}`;
+  if($("numbers").childElementCount!==s.card_count)
+    $("numbers").replaceChildren(...Array.from({length:s.card_count},(_,i)=>{const b=el("button",i+1);b.onclick=()=>pick(i+1);return b}));
+  const taken=new Set(s.taken),mine=new Set(s.mine.map(c=>c.no));
+  taken.forEach(n=>chosen.delete(n));
+  [...$("numbers").children].forEach((b,i)=>b.className=mine.has(i+1)||chosen.has(i+1)?"sel":taken.has(i+1)?"sold":"");
+  buttons();
+  const last=s.drawn.at(-1);
+  $("ball").textContent=last?"BINGO"[Math.floor((last-1)/15)]+last:"?";
+  const hit=new Set(s.drawn);
+  $("board").replaceChildren(...[..."BINGO"].flatMap((c,col)=>[el("b",c),...Array.from({length:15},(_,i)=>{const v=col*15+i+1;return el("i",v,hit.has(v)?"hit":"")})]));
+  if(!s.drawn.length)marks.clear();
+  const key=[s.round,manual,s.drawn.length,marks.size,s.mine.length].join();
+  if(key!==mineKey){mineKey=key;
+    $("mine").replaceChildren(...(s.mine.length?s.mine.map(c=>mini(c.no,c.card,manual?[...marks]:s.drawn,mark)):[el("p","Watching only","box")]));}
+  $("msg").textContent=picking?
+    (s.super?"Buy your tickets before the start time":s.status==="waiting"?(s.players<s.min_players?"Waiting for more players…":`Starting in ${s.countdown}s`):"Pick your card numbers")+(s.mine.length?` · you hold ${s.mine.length}`:""):
+    s.mine.length?(manual?"Tap called numbers on your card. Wins are still detected for you.":"Good luck! Numbers mark automatically."):"Watching only. Wait for the next round.";
+  $("winner").hidden=s.status!=="finished";
+  $("winner").onclick=s.super?()=>enter(null):null;
+  if(s.status==="finished")$("winner").replaceChildren(el("h2","BINGO!"),...s.winners.map(w=>{
+    const box=el("div");box.append(mini(w.no,w.card,s.drawn),el("h3",`${w.name} won ${w.amount}`));
+    box.style.cssText="display:grid;justify-items:center;gap:6px;margin:12px";return box}),el("p",s.super?"Tap to close.":`Next round in ${s.next_in}s`));
+  $("cut").textContent=s.super?"Prize and ticket price are set by the organizer.":`Prize is ${100-s.house_percent}% of card sales; ${s.house_percent}% is the house fee.`;
+  $("fair").textContent=s.seed?"Seed: "+s.seed:s.seed_hash?"Fair-play hash: "+s.seed_hash:"";
+  if(s.status!==previous){previous=s.status;loadHistory().catch(()=>{})}
+}
+async function refresh(){
+  const asked=key;
+  try{
+    if(asked===null){
+      const games=await call("/api/super");
+      $("supers").replaceChildren(...(games.length?games.map(g=>{
+        const left=Math.round(g.starts_at-Date.now()/1000),when=new Date(g.starts_at*1000).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+        const b=el("button",`⭐ ${when} · ticket ${g.price} · prize ${g.prize} · ${NEED[g.lines]} · ${g.status==="waiting"?"in "+span(Math.max(0,left)):g.status}`);
+        b.onclick=()=>{enter("game="+g.id);$("msg").textContent="Loading…"};return b}):[el("p","No Super Bingo scheduled yet.","box")]));
+      const list=await call("/api/rooms");
+      $("rooms").replaceChildren(...list.map(r=>{const b=el("button",`Play ${r.stake} · ${r.sold} cards · prize ${r.prize}`);b.onclick=()=>{enter("stake="+r.stake);$("msg").textContent="Loading…"};return b}));
+    }else{const s=await call("/api/state?"+asked);if(asked===key)show(s)}
+  }catch(e){$("msg").textContent=e.message}
+  setTimeout(refresh,1000);
+}
+each("[data-tab]",b=>b.onclick=()=>{
+  each("[data-tab]",x=>x.classList.toggle("on",x===b));
+  each("main>section",x=>x.hidden=x.id!==b.dataset.tab);
+  scrollTo(0,0);loadHistory().catch(()=>{});
+});
+each("[data-view]",b=>b.onclick=()=>{
+  each("[data-view]",x=>x.classList.toggle("off",x!==b));
+  for(const id of ["games","payments"]){$(id).hidden=id!==b.dataset.view;$(id).style.display=$(id).hidden?"none":"grid"}
+});
+each("[data-pay]",b=>b.onclick=async()=>{
+  try{await call("/api/withdraw","POST",{amount:Number($("amount").value)});
+    $("note").textContent="⏳ Waiting for admin approval";
+    loadHistory()}catch(e){$("note").textContent=e.message}
+});
+$("join").onclick=async()=>{
+  try{const s=await call("/api/join","POST",{...Object.fromEntries(new URLSearchParams(key)),cards:[...chosen]});chosen.clear();$("preview").replaceChildren();show(s)}
+  catch(e){$("msg").textContent=e.message}
+};
+loadHistory().catch(()=>{});
+refresh();
+</script></body></html>

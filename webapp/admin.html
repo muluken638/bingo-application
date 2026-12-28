@@ -1,0 +1,292 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo Admin</title>
+<style>body{font-family:system-ui;background:#14102b;color:#eee;padding:20px}
+section{background:#231d45;border-radius:14px;padding:14px;margin:12px 0;overflow:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #fff2}
+button{background:#ffc93c;border:0;border-radius:8px;padding:6px 10px;margin-right:4px}
+a{color:#ffc93c}.warn{color:#ff7a9c;font-weight:700}
+body{max-width:1300px;margin:auto;font-variant-numeric:tabular-nums}h2{font-size:17px;margin:0 0 10px}
+.hero{background:#ffc93c;color:#1c1145;border-radius:18px;padding:22px}.hero b{display:block;font-size:48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:#fff2;border-radius:14px;overflow:hidden}
+.grid div{background:#231d45;padding:14px}.grid b{display:block;font-size:26px}.grid small{opacity:.7}
+.chart{display:flex;gap:6px;align-items:flex-end;height:180px;min-width:520px}
+.day{flex:1;text-align:center;font-size:11px}.bars{display:flex;gap:2px;align-items:flex-end;height:150px}
+.bars i{flex:1;border-radius:3px 3px 0 0}.in{background:#5dfc9b}.out{background:#ff7a9c}.fee{background:#ffc93c}
+.key i{display:inline-block;width:10px;height:10px;margin:0 5px 0 12px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.bar label{font-size:12px;opacity:.75;display:grid;gap:3px}
+input,select{background:#14102b;color:#eee;border:1px solid #fff3;border-radius:8px;padding:8px;color-scheme:dark}
+#tabs button{background:#231d45;color:#eee;padding:10px 18px}#tabs button.on{background:#ffc93c;color:#1c1145;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#231d45;border-radius:14px;padding:16px;border-top:4px solid var(--c)}.card b{display:block;font-size:28px;color:var(--c)}
+.card small{opacity:.7}.tag{padding:2px 9px;border-radius:99px;background:#fff2;font-size:12px}
+.approved{background:#14532d}.pending{background:#854d0e}.rejected{background:#7f1d1d}
+td a{cursor:pointer;text-decoration:underline}tr:hover td{background:#ffffff0a}
+[hidden]{display:none!important}:root{color-scheme:dark}
+body{max-width:none;margin:0;padding:0;background:radial-gradient(900px 300px at 70% -60px,#4c1dffaa,transparent),#08062a;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:200px;background:#0b0938;border-right:1px solid #ffffff1a;padding:20px 12px;overflow:auto;z-index:5}
+.logo{text-align:center;font-size:30px;font-weight:800;color:#ffc93c;margin-bottom:24px}.logo small{display:block;font-size:14px;color:#fff}
+aside nav button{display:block;width:100%;text-align:left;background:none;color:#fff;padding:13px 16px;margin:4px 0;font-size:15px;border-radius:12px}
+aside nav button.on{background:#ffc93c;color:#14102b;font-weight:700}
+.motto{margin-top:30px;border:1px solid #6d5cff66;border-radius:14px;padding:18px;text-align:center;font-weight:700}.motto i{font-style:normal;font-size:52px;display:block}
+main{margin-left:225px;padding:16px 20px}body.closed aside{display:none}body.closed main{margin-left:0}
+header{display:flex;align-items:center;gap:14px}header h1{margin:0;font-size:26px}header small{opacity:.8}header .sp{flex:1}
+header button{background:none;color:#fff;font-size:22px;position:relative}#badge{position:absolute;top:-4px;right:-2px;background:#f43f5e;border-radius:99px;font-size:11px;padding:2px 6px}
+.avatar{background:#2563eb;border-radius:99px;padding:10px 16px;font-weight:700}
+section{background:linear-gradient(180deg,#1d1670,#120e48);border:1px solid #6d5cff55}
+#tabs button{border-radius:99px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1300px){.cards{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+.card{display:flex;gap:18px;align-items:center;border:1px solid #fff4;background:linear-gradient(120deg,var(--c),var(--d));padding:18px 22px}
+.card i{font-style:normal;font-size:46px}.card b{color:#ffe066}.card small{display:block;opacity:.9}
+.up{color:#4ade80;font-weight:700}.down{color:#ff6b81;font-weight:700}
+td a{color:#ffd23f;font-weight:700}.tag{font-weight:700}.approved{background:#16a34a}.pending{background:#d97706}.rejected{background:#dc2626}
+.more{float:right;background:transparent;color:#fff;border:1px solid #8b7cff;border-radius:99px;margin-top:-4px}
+@media(max-width:800px){aside{display:none}main{margin-left:0;padding:12px}body.closed aside{display:block}}
+.pager{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin:10px 0 0}.pager button:disabled{opacity:.35}.danger{background:#dc2626;color:#fff}
+</style>
+<aside><div class="logo">👑<br>Bingo<small>Admin Panel</small></div>
+<nav id="side"><button data-go="report" class="on">🏠 Dashboard</button><button data-go="report" data-to="tables">🔁 Transactions</button>
+<button data-go="out" data-to="out">👥 Users</button><button data-go="stats">📊 Reports</button><button data-go="super">⭐ Super Bingo</button><button data-go="acc">🏦 Accounts</button><button data-go="help">❓ Help &amp; Support</button></nav>
+<div class="motto"><i>🏆</i>Bingo 24/7</div></aside>
+<main>
+<header><button id="menu">☰</button><div><h1>Bingo Admin</h1><small>Transaction overview and management</small></div><span class="sp"></span>
+<button id="bell" title="Waiting for review">🔔<span id="badge" hidden></span></button><span class="avatar" id="who">Admin</span></header>
+<p id="tabs"><button data-tab="report" class="on">⇄ Transactions</button><button data-tab="stats">◔ Overview</button><button data-tab="out">👤 Review and users</button><button data-tab="super">⭐ Super Bingo</button><button data-tab="acc">🏦 Accounts</button></p>
+<div id="report">
+<section class="bar">
+<label>From<input type="date" id="start"></label><label>To<input type="date" id="end"></label>
+<label>Phone number<input id="phone" inputmode="tel" placeholder="09…"></label>
+<label>Type<select id="kind"><option value="">All</option><option value="deposit">Deposits</option><option value="withdraw">Withdrawals</option></select></label>
+<label>Status<select id="status"><option value="">All</option><option>pending</option><option>approved</option><option>rejected</option></select></label>
+<label>Account holder<select id="account"><option value="">All</option></select></label><button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30">30 days</button><button id="reset">Reset</button><button id="csv">⬇ CSV</button>
+</section>
+<div class="cards" id="cards"></div><div id="tables"></div>
+</div>
+<div id="stats" hidden></div><div id="out" hidden></div>
+<div id="super" hidden><section class="bar">
+<label>Start (Ethiopia time)<input type="datetime-local" id="s_at"></label><label>Ticket price (ETB)<input type="number" id="s_price" min="1" value="50"></label>
+<label>Guaranteed prize (empty = % of sales)<input type="number" id="s_prize" min="1"></label>
+<label>To win<select id="s_lines"><option value="13">Full house</option><option value="2">Two patterns</option><option value="1">One line</option></select></label>
+<label>Minimum tickets<input type="number" id="s_min" min="1" value="2"></label><button id="s_add">Schedule game</button></section>
+<div id="superlist"></div></div>
+<div id="acc" hidden><section class="bar"><label>New provider<input id="pv_name" maxlength="20" placeholder="CBE Birr"></label><button id="pv_add">Add provider</button></section>
+<div id="pvlist"></div><section class="bar">
+<label>Holder name<input id="h_holder_name"></label><label>Provider<select id="h_provider"></select></label><label>Account number<input id="h_account_number" inputmode="numeric"></label>
+<label>Telegram chat ID<input id="h_telegram_chat_id" inputmode="numeric"></label>
+<label>Active<input type="checkbox" id="h_active" checked></label><button id="h_save">Add account</button><button id="h_new">Clear</button></section>
+<div id="acclist"></div>
+<section><h2>Danger zone</h2><p>Delete all transactions and games and set every balance to zero. Users and accounts are kept.</p><button id="reset_all" class="danger">Reset everything</button></section></div>
+<section id="help" hidden><h2>Help</h2><p>Approve a deposit only after you find its reference in your own payment history. Check the amount and the payer.</p><p>Send a withdrawal yourself before you approve it. The system does not send money.</p></section>
+</main>
+<script>
+const el=(t,text="")=>{const e=document.createElement(t);e.textContent=text;return e};
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"X-Admin":"1","Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  if(!r.ok){const d=await r.json().catch(()=>({}));alert(typeof d.detail==="string"?d.detail:"Request failed")}
+  load();
+}
+const pages={},SIZE=10;
+function paged(key,list){
+  const count=Math.max(1,Math.ceil(list.length/SIZE)),page=Math.min(pages[key]??0,count-1),nav=el("p");pages[key]=page;nav.className="pager";
+  const go=(label,to)=>{const b=el("button",label);b.disabled=to<0||to>=count;b.onclick=()=>{pages[key]=to;load()};return b};
+  if(count>1)nav.append(go("‹ Previous",page-1),el("span",`Page ${page+1} of ${count} · ${list.length} rows`),go("Next ›",page+1));
+  return [list.slice(page*SIZE,(page+1)*SIZE),nav];
+}
+function table(title,list,actions){
+  const s=el("section"),t=el("table");s.append(el("h2",`${title} (${list.length})`),t);
+  if(list.length){const h=t.insertRow();Object.keys(list[0]).forEach(k=>h.append(el("th",k)))}
+  const [shown,nav]=paged(title,list);s.append(nav);
+  for(const item of shown){const r=t.insertRow();Object.values(item).forEach(v=>r.append(el("td",v??"-")));
+    const c=r.insertCell();for(const [label,run] of actions(item)){const b=el("button",label);b.onclick=run;c.append(b)}}
+  return s;
+}
+function approve(d){
+  const text=prompt(`Check ${d.tx_ref} in ${d.provider}.\nPayer should match ${d.full_name} ${d.phone}.\nUser claims ${d.claimed_amount} ETB.\n\nType the amount you actually received:`);
+  if(text===null)return;
+  const n=Number(text);
+  if(!Number.isInteger(n)||n<=0)return alert("Enter a whole number.");
+  if(n!==d.claimed_amount&&!confirm(`Claimed ${d.claimed_amount}, verified ${n}. Credit ${n}?`))return;
+  post(`/admin/deposits/${d.id}/approve`,{verified_amount:n});
+}
+function reject(d){
+  const reason=prompt(`Reason for rejecting #${d.id} (the user will see it):`)?.trim();
+  if(reason)post(`/admin/deposits/${d.id}/reject`,{reason});
+}
+function deposits(list){
+  const s=el("section"),t=el("table");s.append(el("h2",`Deposits (${list.filter(d=>d.status==="PENDING").length} pending)`),t);
+  const h=t.insertRow();["ticket","user","provider","transaction","claimed","verified","proof","status","review",""].forEach(k=>h.append(el("th",k)));
+  const [shown,nav]=paged("deposits",list);s.append(nav);
+  for(const d of shown){
+    const r=t.insertRow(),cell=v=>{const c=r.insertCell();c.textContent=v??"-";return c};
+    cell(`#${d.id} · ${d.created_at.slice(0,16).replace("T"," ")} UTC`);cell(`${d.full_name??"-"} · ${d.phone??"-"}`);
+    cell(d.provider);cell(d.tx_ref);cell(d.claimed_amount);
+    const v=cell(d.verified_amount);if(d.verified_amount!==null&&d.verified_amount!==d.claimed_amount)v.className="warn";
+    const p=cell(d.has_proof?"":"none");
+    if(d.has_proof){const a=el("a","View");a.href=`/admin/deposits/${d.id}/proof`;a.target="_blank";a.rel="noopener";p.append(a)}
+    cell(d.status);
+    cell(d.reviewed_by?`${d.reviewed_by} · ${d.reviewed_at.slice(0,16).replace("T"," ")}${d.reject_reason?" · "+d.reject_reason:""}`:null);
+    const c=r.insertCell();
+    if(d.status==="PENDING")for(const [label,run] of [["Approve",approve],["Reject",reject],["Move",x=>move("deposit",x.id)]]){const b=el("button",label);b.onclick=()=>run(d);c.append(b)}
+  }
+  return s;
+}
+const birr=n=>n.toLocaleString("en")+" ETB";
+function dashboard(s){
+  const t=s.days.at(-1),hero=el("div");hero.className="hero";
+  hero.append(el("span","System profit today"),el("b",birr(t.profit)),el("span",`${t.rounds} rounds, ${s.percent}% of each pot. All time: ${birr(s.total_profit)}`));
+  const grid=el("section");grid.className="grid";
+  for(const [label,value,note] of [
+    ["Deposits today",birr(t.deposits),"approved"],["Withdrawals today",birr(t.withdrawals),"paid"],
+    ["Net cash today",birr(t.deposits-t.withdrawals),"deposits minus withdrawals"],["Paid to winners today",birr(t.payout),"into wallets"],
+    ["Pending deposits",birr(s.pending_deposits.amount),`${s.pending_deposits.count} waiting, claimed`],
+    ["Pending withdrawals",birr(s.pending_withdrawals.amount),`${s.pending_withdrawals.count} waiting`],
+    ["Owed to players",birr(s.balances),"all wallet balances"]]){
+    const c=el("div");c.append(el("span",label),el("b",value),el("small",note));grid.append(c)}
+  const panel=el("section"),chart=el("div"),key=el("p");panel.append(el("h2",`Last ${s.days.length} days`),chart,key);
+  chart.className="chart";key.className="key";
+  const series=[["deposits","in","Deposits"],["withdrawals","out","Withdrawals"],["profit","fee","Profit"]];
+  const max=Math.max(1,...s.days.flatMap(d=>series.map(([k])=>d[k])));
+  for(const d of s.days){const col=el("div"),bars=el("div");col.className="day";bars.className="bars";
+    col.title=`${d.date}\n`+series.map(([k,,n])=>`${n}: ${birr(d[k])}`).join("\n");
+    for(const [k,cls] of series){const i=el("i");i.className=cls;i.style.height=d[k]/max*100+"%";bars.append(i)}
+    col.append(bars,el("span",d.date.slice(5)));chart.append(col)}
+  for(const [,cls,name] of series){const i=el("i");i.className=cls;key.append(i,name)}
+  document.getElementById("stats").replaceChildren(hero,grid,panel,table("Recent winners",s.winners,()=>[]));
+}
+const $=id=>document.getElementById(id),FIELDS=["start","end","phone","kind","status","account"];
+let report=null,asked=0;
+const day=ago=>new Date(Date.now()+3*36e5-ago*864e5).toISOString().slice(0,10);
+const open_=new Set();
+function grid(key,title,heads,list,cells){
+  const s=el("section"),t=el("table");s.append(el("h2",title),t);
+  const h=t.insertRow();heads.forEach(k=>h.append(el("th",k)));
+  const [shown,nav]=paged(key,list);s.append(nav);
+  for(const item of shown){const r=t.insertRow();for(const v of cells(item)){const c=r.insertCell();v instanceof Node?c.append(v):c.textContent=v||v===0?v:"-"}}
+  if(!list.length)s.append(el("p","Nothing matches these filters."));
+
+  return s;
+}
+const byPhone=n=>{const a=el("a",n??"-");a.onclick=()=>{$("phone").value=n??"";loadReport()};return a};
+async function loadReport(){
+  const mine=++asked,q=new URLSearchParams();
+  for(const f of FIELDS)if($(f).value)q.set(f,$(f).value);
+  const r=await fetch("/admin/report?"+q);
+  if(!r.ok||mine!==asked)return;
+  const now=await r.json(),span=Date.parse(now.end)-Date.parse(now.start)+864e5,shift=d=>new Date(Date.parse(d)-span).toISOString().slice(0,10);
+  const pq=new URLSearchParams(q);pq.set("start",shift(now.start));pq.set("end",shift(now.end));
+  const pr=await fetch("/admin/report?"+pq),before=pr.ok?await pr.json():null;
+  if(mine!==asked)return;
+  report=now;
+  const t=(k,from=report)=>from?.totals[k]??{count:0,amount:0};
+  const trend=(value,old)=>{const e=el("small");if(!old){e.textContent="no earlier data";return e}
+    const pc=Math.round((value-old)/old*100);e.className=pc<0?"down":"up";e.textContent=`${pc<0?"↓":"↑ +"}${pc}% vs previous period`;return e};
+  $("cards").replaceChildren(...[
+    ["📈","Total profit",birr(report.profit),"house fee in these dates","#2563eb","#1e1b8f",trend(report.profit,before?.profit)],
+    ["👥","Total users",report.users,`${report.new_users} new in these dates`,"#0d9488","#134e6f",trend(report.new_users,before?.new_users)],
+    ["👛","Approved deposits",birr(t("deposit_approved").amount),`${t("deposit_approved").count} transactions`,"#a21caf","#3b17a8",trend(t("deposit_approved").amount,t("deposit_approved",before).amount)],
+    ["💸","Approved withdrawals",birr(t("withdraw_approved").amount),`${t("withdraw_approved").count} transactions`,"#db2777","#831843",trend(t("withdraw_approved").amount,t("withdraw_approved",before).amount)],
+    ["🤝","Total referrals",report.referred,"friends invited in these dates","#ea580c","#a16207",trend(report.referred,before?.referred)],
+    ["🎉","Paid by referral",birr(report.referral_paid),`profit after rewards: ${birr(report.profit-report.referral_paid)}`,"#0891b2","#1e3a8a",trend(report.referral_paid,before?.referral_paid)],
+    ["⏳","Pending deposits",birr(t("deposit_pending").amount),`${t("deposit_pending").count} waiting`,"#d97706","#9a3412"],
+    ["🎁","Pending withdrawals",birr(t("withdraw_pending").amount),`${t("withdraw_pending").count} waiting`,"#0f766e","#14532d"],
+  ].map(([icon,label,value,note,c1,c2,change])=>{const c=el("div"),text=el("div");c.className="card";c.style.setProperty("--c",c1);c.style.setProperty("--d",c2);
+    text.append(el("span",label),el("b",value));if(change)text.append(change);text.append(el("small",note));c.append(el("i",icon),text);return c}));
+  $("tables").replaceChildren(
+    grid("phones",`📞 By phone number (${report.phones.length})`,["Phone","Name","Deposited","Withdrawn","Pending","Balance now"],report.phones,
+      p=>[byPhone(p.phone),p.name,p.deposited,p.withdrawn,p.pending,p.balance]),
+    grid("refs",`🤝 Referrals by phone number (${report.referrals.length})`,["Phone","Name","Invited","Rewarded","Earned (ETB)"],report.referrals,
+      x=>[byPhone(x.phone),x.name,x.invited,x.rewarded,x.earned]),
+    grid("tx",`🔄 Transactions (${report.count})`,["Time (EAT)","Type","Ticket","Phone","Name","Amount","Status","Provider","Reference","Reviewed by","Account holder"],report.transactions,
+      x=>{const tag=el("span",x.status);tag.className="tag "+x.status;
+        return [x.time,x.type==="deposit"?"⬇ Deposit":"⬆ Withdraw",x.id,byPhone(x.phone),x.name,x.amount,tag,x.provider,x.reference,x.reviewed_by,x.account]}));
+}
+function range(days){$("end").value=day(0);$("start").value=day(days-1);loadReport()}
+for(const f of FIELDS)$(f).oninput=()=>{pages.tx=pages.phones=pages.refs=0;loadReport()};
+document.querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>range(Number(b.dataset.days)));
+$("reset").onclick=()=>{for(const f of ["phone","kind","status","account"])$(f).value="";range(30)};
+$("csv").onclick=()=>{
+  if(!report?.transactions.length)return;
+  const keys=Object.keys(report.transactions[0]);
+  // A leading quote stops a spreadsheet from running a user's name as a formula.
+  const cell=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replaceAll('"','""')}"`};
+  const text=[keys,...report.transactions.map(x=>keys.map(k=>x[k]))].map(r=>r.map(cell).join(",")).join("\n");
+  const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+text],{type:"text/csv"}));a.download=`bingo_${report.start}_${report.end}.csv`;a.click();
+};
+function tab(name){
+  for(const id of ["report","stats","out","help","super","acc"])$(id).hidden=id!==name;
+  document.querySelectorAll("#tabs button").forEach(b=>b.className=b.dataset.tab===name?"on":"");
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll("#side button").forEach(b=>b.onclick=()=>{
+  tab(b.dataset.go);document.querySelectorAll("#side button").forEach(x=>x.className=x===b?"on":"");
+  if(b.dataset.to)$(b.dataset.to).scrollIntoView({behavior:"smooth",block:b.dataset.to==="out"?"end":"start"});else scrollTo(0,0);
+  if(innerWidth<=800)document.body.classList.remove("closed");
+});
+$("menu").onclick=()=>document.body.classList.toggle("closed");
+$("bell").onclick=()=>tab("out");
+const H=["holder_name","provider","account_number","telegram_chat_id"];
+let editing=null,holderList=[];
+function edit(h){
+  editing=h?.id??null;for(const f of H)$("h_"+f).value=h?h[f]:f==="provider"?$("h_provider").options[0]?.value:"";
+  $("h_active").checked=h?h.active:true;$("h_save").textContent=h?`Save account #${h.id}`:"Add account";
+}
+function move(kind,id){
+  const to=Number(prompt("Move to which account number (#)?\n"+holderList.filter(h=>h.active).map(h=>`${h.id}: ${h.holder_name}`).join("\n")));
+  if(to)post("/admin/assign",{kind,id,holder_id:to});
+}
+async function loadAccounts(){
+  const r=await fetch("/admin/holders");if(!r.ok)return;
+  const d=await r.json();holderList=d.holders;
+  const sel=$("h_provider"),names=d.all_providers.map(p=>p.name);
+  if([...sel.options].map(o=>o.value).join()!==names.join()){const keep=sel.value;sel.replaceChildren(...names.map(n=>new Option(n,n)));if(names.includes(keep))sel.value=keep}
+  $("pvlist").replaceChildren(table("Providers",d.all_providers,p=>[["Edit",()=>{const new_name=prompt("New name:",p.name)?.trim();if(new_name&&new_name!==p.name)post("/admin/providers/rename",{name:p.name,new_name})}],
+    [p.active?"Disable":"Enable",()=>post("/admin/providers",{name:p.name,active:!p.active})],
+    ["Delete",()=>confirm(`Delete ${p.name}? Its accounts will be switched off.`)&&post("/admin/providers/delete",{name:p.name})]]));
+  const pick=$("account");
+  if(pick.options.length!==d.holders.length+1){const keep=pick.value;pick.replaceChildren(new Option("All",""),...d.holders.map(h=>new Option(h.holder_name,h.id)));pick.value=keep}
+  $("acclist").replaceChildren(table("Accounts",d.holders,h=>[["Edit",()=>edit(h)]]));
+}
+$("pv_add").onclick=()=>{const name=$("pv_name").value.trim();if(name){post("/admin/providers",{name});$("pv_name").value=""}};
+$("reset_all").onclick=()=>{
+  if(prompt("This sets ALL balances to zero and deletes all history.\nA backup file is saved first.\nType RESET to continue:")==="RESET")post("/admin/reset",{confirm:"RESET"});
+};
+$("h_new").onclick=()=>edit(null);
+$("h_save").onclick=()=>{
+  const body={active:$("h_active").checked};for(const f of H)body[f]=$("h_"+f).value.trim();
+  body.telegram_chat_id=Number(body.telegram_chat_id);
+  post("/admin/holders"+(editing?"/"+editing:""),body);edit(null);
+};
+async function loadSuper(){
+  const r=await fetch("/admin/super");if(!r.ok)return;
+  const games=await r.json();
+  const s=table("Super Bingo games",games,g=>g.status==="scheduled"?[["Cancel and refund",()=>confirm(`Cancel game ${g.id} and refund ${g.sold} tickets?`)&&post(`/admin/super/${g.id}/cancel`)]]:[]);
+  $("superlist").replaceChildren(s);
+}
+$("s_add").onclick=()=>{
+  const price=Number($("s_price").value),prize=Number($("s_prize").value)||null,min=Number($("s_min").value);
+  if(!$("s_at").value||!price||!min)return alert("Fill in the start time, price and minimum tickets.");
+  if(prize&&prize>price*min&&!confirm(`If only ${min} tickets sell, you collect ${price*min} ETB and pay ${prize} ETB. Continue?`))return;
+  post("/admin/super",{starts_at:$("s_at").value,price,prize,lines:Number($("s_lines").value),min_tickets:min});
+};
+async function load(){
+  const r=await fetch("/admin/data");if(!r.ok)return;
+  const d=await r.json();
+  const parts=[deposits(d.deposits)];
+  const waiting=d.deposits.filter(x=>x.status==="PENDING").length+d.payments.filter(x=>x.status==="pending").length;
+  $("badge").textContent=waiting;$("badge").hidden=!waiting;
+  if(d.role!=="admin"){$("tabs").hidden=true;$("side").hidden=true;$("who").textContent="Reviewer";tab("out")}else{loadReport();loadSuper();loadAccounts()}
+  if(d.role==="admin"){const s=await fetch("/admin/stats");if(s.ok)dashboard(await s.json())}
+  if(d.role==="admin")parts.push(
+    table("Withdrawals",d.payments,p=>p.status==="pending"?[
+      ["Approve",()=>confirm(`Have you already SENT ${p.amount} to this user? The bot does not send money.`)&&post(`/admin/payments/${p.id}/approve`)],
+      ["Reject",()=>post(`/admin/payments/${p.id}/reject`)],["Move",()=>move("withdraw",p.id)]]:[]),
+    table("Users",d.users,u=>[["Balance",()=>{
+      const delta=Number(prompt(`${u.full_name} has ${u.balance} ETB.\nAmount to add (put a minus to remove):`));
+      if(!Number.isInteger(delta)||!delta)return;
+      const reason=prompt("Reason:")?.trim();
+      if(reason&&confirm(`New balance will be ${u.balance+delta} ETB. Continue?`))post(`/admin/users/${u.id}/balance`,{delta,reason});
+    }],[u.blocked?"Unblock":"Block",()=>post(`/admin/users/${u.id}/block`)]]),
+    table("Rounds",d.rounds,()=>[]));
+  document.getElementById("out").replaceChildren(...parts);
+}
+$("end").value=day(0);$("start").value=day(29);
+load();setInterval(load,5000);
+</script>
